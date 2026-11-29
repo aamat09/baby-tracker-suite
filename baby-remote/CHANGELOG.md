@@ -106,8 +106,8 @@ on hardware (`ac:eb:e6:56:60:3c`).
   `neopixelbus` is arduino-only).
 - **Logger** pinned to `hardware_uart: USB_SERIAL_JTAG` (log over the C3 native USB).
 - Verified end-to-end: all 15 buttons publish to MQTT `baby/remote/event`; n8n
-  "Baby Event Logger" now also subscribes to that topic, so presses reach Andy's
-  tracker too.
+  "Baby Event Logger" now also subscribes to that topic, so presses reach the
+  baby tracker dashboard too.
 
 ### 3D print (scad) → 2026.1.1
 - **USB-C cutout** enlarged 11×5 → **16×9 mm** to clear the cable's rubber overmold.

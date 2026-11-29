@@ -2,26 +2,35 @@
 """
 Z-Wave JS UI WebSocket → MQTT bridge for Ring Panic Button Gen 2 (node 20).
 Listens for Emergency Alarm / Panic alert notifications and publishes to MQTT.
+
+Settings come from the environment (defaults: everything on this host):
+  ZWAVE_WS     Z-Wave JS UI WebSocket   (ws://localhost:3000)
+  MQTT_HOST    MQTT broker host         (localhost)
+  MQTT_PORT    MQTT broker port         (1883)
+  MQTT_USER    MQTT user, empty = none  ("")
+  MQTT_PASS    MQTT password            ("")
+  N8N_WEBHOOK  n8n contraction webhook  (http://localhost:5678/webhook/contraction-panic)
 """
-import json, time, threading, logging
+import json, os, time, threading, logging
 import urllib.request
 import websocket
 import paho.mqtt.client as mqtt
 
-ZWAVE_WS   = "ws://homelab.local:3000"
-MQTT_HOST  = "homelab.local"
-MQTT_PORT  = 1883
-MQTT_USER  = "aamat"
-MQTT_PASS  = "exploracion"
+ZWAVE_WS    = os.environ.get("ZWAVE_WS", "ws://localhost:3000")
+MQTT_HOST   = os.environ.get("MQTT_HOST", "localhost")
+MQTT_PORT   = int(os.environ.get("MQTT_PORT", "1883"))
+MQTT_USER   = os.environ.get("MQTT_USER", "")
+MQTT_PASS   = os.environ.get("MQTT_PASS", "")
 MQTT_TOPIC  = "zwave/node_20/panic"
-N8N_WEBHOOK = "http://homelab.local:5678/webhook/contraction-panic"
+N8N_WEBHOOK = os.environ.get("N8N_WEBHOOK", "http://localhost:5678/webhook/contraction-panic")
 PANIC_NODE  = 20
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
 log = logging.getLogger("panic-bridge")
 
 mqttc = mqtt.Client(client_id="zwave-panic-bridge")
-mqttc.username_pw_set(MQTT_USER, MQTT_PASS)
+if MQTT_USER:
+    mqttc.username_pw_set(MQTT_USER, MQTT_PASS)
 
 def mqtt_connect():
     while True:
